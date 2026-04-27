@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding Client — Elevator Pro</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8f9fa; color: #111; min-height: 100vh; }
+.app { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+.header { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; }
+.header h1 { font-size: 18px; font-weight: 600; }
+.header p { font-size: 13px; color: #888; margin-top: 3px; }
+.progress-bar { height: 4px; background: #e5e7eb; border-radius: 2px; width: 180px; margin-top: 8px; }
+.progress-fill { height: 4px; background: #111; border-radius: 2px; transition: width 0.4s; }
+.progress-label { font-size: 11px; color: #888; margin-top: 4px; }
+.client-badge { background: #111; color: #fff; padding: 5px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+
+.nav { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+.nav-btn { padding: 7px 13px; font-size: 12px; font-weight: 500; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #888; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+.nav-btn:hover { background: #f4f4f4; color: #111; }
+.nav-btn.active { background: #111; color: #fff; border-color: #111; }
+.nav-btn.done::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; display: inline-block; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+.card-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.callout { background: #f4f4f4; border-left: 3px solid #ddd; border-radius: 0 8px 8px 0; padding: 10px 14px; margin-bottom: 1rem; font-size: 13px; color: #666; line-height: 1.6; }
+
+.section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.section-num { width: 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.section-title { font-size: 17px; font-weight: 600; }
+.section-divider { font-size: 12px; font-weight: 600; color: #888; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
+
+.q-block { margin-bottom: 1.1rem; }
+.q-label { font-size: 13px; font-weight: 600; color: #111; margin-bottom: 3px; }
+.q-hint { font-size: 11px; color: #999; margin-bottom: 6px; font-style: italic; line-height: 1.4; }
+textarea, input[type=text] { width: 100%; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; font-size: 13px; background: #fff; color: #111; font-family: inherit; resize: vertical; min-height: 64px; line-height: 1.5; }
+input[type=text] { min-height: unset; height: 38px; resize: none; }
+textarea:focus, input[type=text]:focus { outline: none; border-color: #111; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+.icp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.icp-card { border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+.icp-label { padding: 8px 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; background: #f4f4f4; border-bottom: 1px solid #e5e7eb; color: #888; }
+.icp-label.primary { background: #111; color: #fff; }
+.icp-photo { height: 120px; background: #f9f9f9; display: flex; align-items: center; justify-content: center; cursor: pointer; border-bottom: 1px solid #e5e7eb; position: relative; overflow: hidden; }
+.icp-photo img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.icp-photo-ph { display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; }
+.icp-photo-ph .plus { font-size: 28px; color: #ccc; font-weight: 300; }
+.icp-photo-ph .txt { font-size: 11px; color: #bbb; }
+.icp-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.icp-field label { font-size: 11px; font-weight: 600; color: #888; display: block; margin-bottom: 3px; }
+.icp-field textarea, .icp-field input { min-height: 40px; font-size: 12px; }
+
+.comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.comp-table th { padding: 8px 10px; text-align: left; font-size: 11px; font-weight: 600; color: #888; background: #f4f4f4; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+.comp-table td { padding: 5px 6px; border-bottom: 1px solid #f0f0f0; }
+.comp-table td input[type=text] { height: 30px; font-size: 12px; border: 1px solid transparent; border-radius: 6px; padding: 3px 7px; background: transparent; }
+.comp-table td input[type=text]:hover { border-color: #e5e7eb; background: #fff; }
+.comp-table td input[type=text]:focus { border-color: #111; background: #fff; }
+.comp-table tr:hover td { background: #fafafa; }
+.add-btn { margin-top: 8px; padding: 7px 0; font-size: 12px; border: 1px dashed #ddd; border-radius: 8px; background: transparent; color: #999; cursor: pointer; width: 100%; }
+.add-btn:hover { background: #f4f4f4; color: #111; border-color: #bbb; }
+
+.swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.swot-cell { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+.swot-h { padding: 8px 12px; font-size: 12px; font-weight: 600; border-bottom: 1px solid #e5e7eb; }
+.swot-h.s { background: #f0fdf4; color: #166534; }
+.swot-h.w { background: #fffbeb; color: #92400e; }
+.swot-h.o { background: #eff6ff; color: #1e40af; }
+.swot-h.t { background: #fef2f2; color: #991b1b; }
+.swot-cell textarea { border: none; border-radius: 0; min-height: 100px; font-size: 12px; background: #fff; }
+
+.audit-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.audit-table th { padding: 7px 8px; font-size: 11px; font-weight: 600; color: #888; background: #f4f4f4; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+.audit-table td { padding: 4px 5px; border-bottom: 1px solid #f0f0f0; }
+.audit-table td input { height: 28px; font-size: 12px; border: 1px solid transparent; padding: 3px 6px; border-radius: 5px; background: transparent; }
+.audit-table td input:hover { border-color: #e5e7eb; background: #fff; }
+.audit-table td input:focus { border-color: #111; background: #fff; }
+
+.weekly-row { display: grid; grid-template-columns: 90px 130px 1fr 110px; gap: 8px; align-items: center; margin-bottom: 7px; }
+.weekly-day { font-size: 13px; font-weight: 500; color: #555; }
+select { height: 34px; font-size: 12px; padding: 0 8px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #111; cursor: pointer; }
+
+.btn-primary { padding: 9px 22px; font-size: 13px; font-weight: 600; background: #111; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+.btn-primary:hover { background: #333; }
+.btn-secondary { padding: 9px 18px; font-size: 13px; border: 1px solid #e5e7eb; background: #fff; color: #666; border-radius: 8px; cursor: pointer; }
+.btn-secondary:hover { background: #f4f4f4; }
+.actions { display: flex; gap: 8px; justify-content: space-between; align-items: center; padding-top: 0.5rem; }
+
+.engagements { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.eng-block { background: #f9f9f9; border-radius: 10px; padding: 1rem; }
+.eng-block h4 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.eng-item { display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; color: #555; line-height: 1.5; align-items: flex-start; }
+.eng-item::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #888; margin-top: 6px; flex-shrink: 0; }
+
+.session-block { border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.session-h { padding: 10px 14px; background: #f4f4f4; display: flex; align-items: center; justify-content: space-between; }
+.session-h input { background: transparent; border: none; font-size: 13px; font-weight: 600; color: #111; width: 200px; }
+.session-h input:focus { outline: none; }
+.session-body { padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.check-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+.check-item input[type=checkbox] { margin-top: 2px; }
+.check-item input[type=text] { min-height: unset; height: 28px; font-size: 12px; flex: 1; }
+
+@media (max-width: 600px) {
+  .grid-2, .icp-grid, .swot-grid, .engagements, .session-body { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .weekly-row { grid-template-columns: 70px 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div>
+      <h1>Onboarding Client — Elevator Pro</h1>
+      <p>Complète chaque étape avant notre prochaine session.</p>
+      <div class="progress-bar"><div class="progress-fill" id="pFill" style="width:0%"></div></div>
+      <div class="progress-label" id="pLabel">0 / 6 étapes complétées</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:11px;color:#999;margin-bottom:6px;">Elevator Pro · The Scaling System</div>
+      <div class="client-badge" id="cBadge">— Client</div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="go(0)" id="nb0">Infos</button>
+    <button class="nav-btn" onclick="go(1)" id="nb1">01 · Questionnaire</button>
+    <button class="nav-btn" onclick="go(2)" id="nb2">02 · ICP</button>
+    <button class="nav-btn" onclick="go(3)" id="nb3">03 · Concurrence</button>
+    <button class="nav-btn" onclick="go(4)" id="nb4">04 · SWOT</button>
+    <button class="nav-btn" onclick="go(5)" id="nb5">05 · Audit</button>
+    <button class="nav-btn" onclick="go(6)" id="nb6">06 · Contenu</button>
+    <button class="nav-btn" onclick="go(7)" id="nb7">Suivi & Sessions</button>
+  </div>
+
+  <!-- INFOS -->
+  <div class="section active" id="s0">
+    <div class="card">
+      <div class="section-header"><div class="section-num">0</div><div class="section-title">Informations client</div></div>
+      <div class="grid-2">
+        <div class="q-block"><div class="q-label">Nom complet</div><input type="text" id="i_nom" placeholder="Prénom Nom" oninput="updateBadge()"></div>
+        <div class="q-block"><div class="q-label">Projet / Nom de marque</div><input type="text" id="i_projet" placeholder="Ex : Bridge Careers"></div>
+        <div class="q-block"><div class="q-label">Date de démarrage</div><input type="text" id="i_date" placeholder="Ex : 22 Avril 2026"></div>
+        <div class="q-block"><div class="q-label">Réseau principal</div><input type="text" id="i_reseau" placeholder="Instagram / TikTok / LinkedIn"></div>
+        <div class="q-block"><div class="q-label">Lien profil</div><input type="text" id="i_lien" placeholder="https://instagram.com/..."></div>
+        <div class="q-block"><div class="q-label">Objectif principal à 6 mois</div><input type="text" id="i_obj" placeholder="Ex : 10k abonnés, 3k€/mois"></div>
+      </div>
+    </div>
+    <div class="actions"><span></span><button class="btn-primary" onclick="go(1)">Commencer →</button></div>
+  </div>
+
+  <!-- QUESTIONNAIRE -->
+  <div class="section" id="s1">
+    <div class="card">
+      <div class="section-header"><div class="section-num">1</div><div class="section-title">Questionnaire stratégique</div></div>
+      <div class="callout">Prends le temps qu'il faut. Ce questionnaire est le socle de tout ce qu'on va construire ensemble. Plus tu es précis, plus nos sessions seront efficaces et directes.</div>
+
+      <div class="section-divider">Identité & Positionnement</div>
+      <div class="q-block"><div class="q-label">1. Quelle est ta mission dans le digital ?</div><div class="q-hint">Aider, inspirer, former, accompagner… précise ta vision en 2-3 phrases</div><textarea id="q1"></textarea></div>
+      <div class="q-block"><div class="q-label">2. Quelle transformation concrète veux-tu offrir ?</div><div class="q-hint">Avant / Après — qu'est-ce qui change dans la vie de tes clients grâce à toi ?</div><textarea id="q2"></textarea></div>
+      <div class="q-block"><div class="q-label">3. Qu'est-ce qui te différencie des autres dans ta niche ?</div><div class="q-hint">Expérience personnelle, approche, valeurs, style, storytelling unique</div><textarea id="q3"></textarea></div>
+      <div class="q-block"><div class="q-label">4. Quelle est ton histoire ?</div><div class="q-hint">Parcours pro, échecs, déclics, pourquoi tu t'es lancé en ligne — sois honnête</div><textarea id="q4"></textarea></div>
+      <div class="q-block"><div class="q-label">5. Quelles sont tes valeurs intouchables ?</div><div class="q-hint">Liste les 3-5 qui te définissent vraiment : authenticité, liberté, audace…</div><textarea id="q5" style="min-height:48px"></textarea></div>
+      <div class="q-block"><div class="q-label">6. Quel est ton WHY profond ?</div><div class="q-hint">Pourquoi ce business ? Qu'est-ce qui t'anime quand tout va mal ?</div><textarea id="q6"></textarea></div>
+    </div>
+
+    <div class="card">
+      <div class="section-divider">Client idéal & Problématique</div>
+      <div class="q-block"><div class="q-label">7. Qui est ton client idéal ?</div><div class="q-hint">Âge, situation, niveau d'expérience, ambitions, état d'esprit quand il te découvre</div><textarea id="q7"></textarea></div>
+      <div class="q-block"><div class="q-label">8. Quels problèmes ou frustrations vit-il en ce moment ?</div><div class="q-hint">Sois spécifique — pas "il veut gagner de l'argent" mais ce qui le réveille la nuit</div><textarea id="q8"></textarea></div>
+      <div class="q-block"><div class="q-label">9. Quelles sont ses aspirations profondes ?</div><div class="q-hint">Ce qu'il veut vraiment dans 12 mois — liberté, reconnaissance, revenus, impact</div><textarea id="q9"></textarea></div>
+      <div class="q-block"><div class="q-label">10. À quel stade se trouve-t-il quand il te découvre ?</div><div class="q-hint">Débutant complet ? Bloqué à un palier ? Déjà essayé sans résultat ?</div><textarea id="q10"></textarea></div>
+      <div class="q-block"><div class="q-label">11. Qu'a-t-il déjà essayé ? Pourquoi ça n'a pas marché ?</div><div class="q-hint">Formations, coachings, YouTube, tentatives solo — et ce qui a bloqué à chaque fois</div><textarea id="q11"></textarea></div>
+    </div>
+
+    <div class="card">
+      <div class="section-divider">Ton offre & Ta promesse</div>
+      <div class="q-block"><div class="q-label">12. Quels produits ou services proposes-tu ?</div><div class="q-hint">Ou ce que tu veux créer — formations, coaching 1:1, masterclass, templates, membership</div><textarea id="q12"></textarea></div>
+      <div class="q-block"><div class="q-label">13. Quelle transformation concrète promets-tu ?</div><div class="q-hint">En une phrase — celle que tu mettrais sur une page de vente</div><textarea id="q13" style="min-height:48px"></textarea></div>
+      <div class="q-block"><div class="q-label">14. Quels résultats ou preuves peux-tu mettre en avant ?</div><div class="q-hint">Témoignages, chiffres, études de cas, ta propre transformation</div><textarea id="q14"></textarea></div>
+      <div class="q-block"><div class="q-label">15. Quel message résume ton positionnement en 1 ligne ?</div><div class="q-hint">Ta phrase signature — celle qui fait qu'on comprend en 5 secondes</div><textarea id="q15" style="min-height:48px"></textarea></div>
+    </div>
+
+    <div class="card">
+      <div class="section-divider">Contenu, Canaux & Objectifs</div>
+      <div class="grid-2">
+        <div class="q-block"><div class="q-label">16. Quel ton veux-tu adopter ?</div><div class="q-hint">Éducatif, cash, bienveillant, storytelling, motivant…</div><textarea id="q16" style="min-height:52px"></textarea></div>
+        <div class="q-block"><div class="q-label">17. Quels types de contenus ?</div><div class="q-hint">Tips, mindset, storytelling, avant/après, coulisses…</div><textarea id="q17" style="min-height:52px"></textarea></div>
+        <div class="q-block"><div class="q-label">18. Comment veux-tu que ton audience se sente ?</div><div class="q-hint">Prête à agir, rassurée, inspirée, prête à investir…</div><textarea id="q18" style="min-height:52px"></textarea></div>
+        <div class="q-block"><div class="q-label">19. Sur quelles plateformes ?</div><div class="q-hint">Par ordre de priorité</div><textarea id="q19" style="min-height:52px"></textarea></div>
+        <div class="q-block"><div class="q-label">21. Objectifs à 3-6 mois</div><div class="q-hint">Chiffres précis : X abonnés, X ventes, X €/mois</div><textarea id="q21" style="min-height:52px"></textarea></div>
+        <div class="q-block"><div class="q-label">22. KPIs à suivre en priorité</div><div class="q-hint">Croissance audience, leads, conversion, CA…</div><textarea id="q22" style="min-height:52px"></textarea></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn-secondary" onclick="go(0)">← Retour</button><button class="btn-primary" onclick="done(1);go(2)">Étape 2 →</button></div>
+  </div>
+
+  <!-- ICP -->
+  <div class="section" id="s2">
+    <div class="card">
+      <div class="section-header"><div class="section-num">2</div><div class="section-title">ICP & Personas</div></div>
+      <div class="callout">Un contenu qui parle à tout le monde ne parle à personne. Définis précisément à qui tu parles — gauche = audience large, droite = ton client idéal cible.</div>
+      <div class="icp-grid">
+        <div class="icp-card">
+          <div class="icp-label">Audience large</div>
+          <div class="icp-photo" onclick="document.getElementById('up1').click()">
+            <img id="img1"><div class="icp-photo-ph" id="ph1"><div class="plus">+</div><div class="txt">Ajouter une photo</div></div>
+            <input type="file" id="up1" accept="image/*" style="display:none" onchange="loadImg(this,'img1','ph1')">
+          </div>
+          <div class="icp-body">
+            <div class="icp-field"><label>Prénom fictif</label><input type="text" id="p1_nom" placeholder="Ex : Marie"></div>
+            <div class="icp-field"><label>Âge</label><input type="text" id="p1_age" placeholder="Ex : 38 ans"></div>
+            <div class="icp-field"><label>Situation actuelle</label><textarea id="p1_sit" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Objectifs</label><textarea id="p1_obj" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Motivations profondes</label><textarea id="p1_mot" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Défis & blocages</label><textarea id="p1_def" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Faiblesses & peurs</label><textarea id="p1_fai" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Contenus consommés</label><textarea id="p1_con" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Ce qui le pousse à acheter</label><textarea id="p1_tri" style="min-height:44px"></textarea></div>
+          </div>
+        </div>
+        <div class="icp-card">
+          <div class="icp-label primary">Audience cible — ICP</div>
+          <div class="icp-photo" onclick="document.getElementById('up2').click()">
+            <img id="img2"><div class="icp-photo-ph" id="ph2"><div class="plus">+</div><div class="txt">Ajouter une photo</div></div>
+            <input type="file" id="up2" accept="image/*" style="display:none" onchange="loadImg(this,'img2','ph2')">
+          </div>
+          <div class="icp-body">
+            <div class="icp-field"><label>Prénom fictif</label><input type="text" id="p2_nom" placeholder="Ex : Karim"></div>
+            <div class="icp-field"><label>Âge</label><input type="text" id="p2_age" placeholder="Ex : 23 ans"></div>
+            <div class="icp-field"><label>Situation actuelle</label><textarea id="p2_sit" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Objectifs</label><textarea id="p2_obj" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Motivations profondes</label><textarea id="p2_mot" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Défis & blocages</label><textarea id="p2_def" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Faiblesses & peurs</label><textarea id="p2_fai" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Contenus consommés</label><textarea id="p2_con" style="min-height:44px"></textarea></div>
+            <div class="icp-field"><label>Ce qui le pousse à acheter</label><textarea id="p2_tri" style="min-height:44px"></textarea></div>
+          </div>
+        </div>
+      </div>
+      <div class="q-block" style="margin-top:1rem"><div class="q-label">Insight clé sur mon ICP</div><textarea id="icp_insight" placeholder="En une phrase : ce que tu as compris sur ton client idéal que la majorité dans ta niche ignore..."></textarea></div>
+    </div>
+    <div class="actions"><button class="btn-secondary" onclick="go(1)">← Retour</button><button class="btn-primary" onclick="done(2);go(3)">Étape 3 →</button></div>
+  </div>
+
+  <!-- CONCURRENCE -->
+  <div class="section" id="s3">
+    <div class="card">
+      <div class="section-header"><div class="section-num">3</div><div class="section-title">Analyse concurrence</div></div>
+      <div class="callout">Analyse 10 à 15 posts par concurrent · 60% Reels · 40% Carrousels. Objectif : trouver les angles que personne n'exploite dans ta niche.</div>
+      <div style="overflow-x:auto">
+        <table class="comp-table">
+          <thead><tr><th>Compte</th><th>Followers</th><th>Forces</th><th>Faiblesses</th><th>Type contenu</th><th>Lien post 1</th><th>Lien post 2</th><th>Lien post 3</th></tr></thead>
+          <tbody id="compBody"></tbody>
+        </table>
+      </div>
+      <button class="add-btn" onclick="addComp()">+ Ajouter un concurrent</button>
+      <div style="margin-top:1.25rem">
+        <div class="q-block"><div class="q-label">Opportunités non exploitées dans ma niche</div><textarea id="c_opp"></textarea></div>
+        <div class="q-block"><div class="q-label">Angles de contenu à tester en priorité</div><textarea id="c_ang"></textarea></div>
+        <div class="q-block"><div class="q-label">Ce que je vais faire différemment</div><textarea id="c_dif"></textarea></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn-secondary" onclick="go(2)">← Retour</button><button class="btn-primary" onclick="done(3);go(4)">Étape 4 →</button></div>
+  </div>
+
+  <!-- SWOT -->
+  <div class="section" id="s4">
+    <div class="card">
+      <div class="section-header"><div class="section-num">4</div><div class="section-title">Analyse SWOT</div></div>
+      <div class="callout">Sois honnête. Cette analyse est pour toi — pas pour être beau sur le papier. Plus c'est lucide, plus la stratégie sera juste.</div>
+      <div class="swot-grid">
+        <div class="swot-cell"><div class="swot-h s">Forces 💪</div><textarea id="sw_s" placeholder="Ce que tu fais naturellement bien&#10;Ta valeur ajoutée unique&#10;Ce qui te différencie déjà"></textarea></div>
+        <div class="swot-cell"><div class="swot-h w">Faiblesses 🔧</div><textarea id="sw_w" placeholder="Tes zones de croissance&#10;Ce qui te freine aujourd'hui&#10;Ce que tu dois apprendre ou déléguer"></textarea></div>
+        <div class="swot-cell"><div class="swot-h o">Opportunités 🚀</div><textarea id="sw_o" placeholder="Tendances du marché à saisir&#10;Segments non adressés&#10;Évolutions possibles de ton offre"></textarea></div>
+        <div class="swot-cell"><div class="swot-h t">Menaces ⚠️</div><textarea id="sw_t" placeholder="Concurrence directe&#10;Risques algorithme / plateforme&#10;Ce qui pourrait te ralentir demain"></textarea></div>
+      </div>
+      <div class="q-block" style="margin-top:1rem"><div class="q-label">Priorité immédiate issue du SWOT</div><textarea id="sw_p" placeholder="La 1 action à prendre cette semaine..." style="min-height:48px"></textarea></div>
+    </div>
+    <div class="actions"><button class="btn-secondary" onclick="go(3)">← Retour</button><button class="btn-primary" onclick="done(4);go(5)">Étape 5 →</button></div>
+  </div>
+
+  <!-- AUDIT -->
+  <div class="section" id="s5">
+    <div class="card">
+      <div class="section-header"><div class="section-num">5</div><div class="section-title">Audit réseaux sociaux</div></div>
+      <div class="callout">Si tu pars de zéro, commence à remplir dès ta première semaine de publication. C'est ton tableau de bord de progression.</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">Instagram</div>
+      <div style="overflow-x:auto;margin-bottom:1rem">
+        <table class="audit-table">
+          <thead><tr><th>Date</th><th>Reach</th><th>Fréquence</th><th>Top post 1</th><th>Top post 2</th><th>Leads</th><th>Nouveaux abonnés</th></tr></thead>
+          <tbody id="auditBody">
+            <tr><td><input type="text" placeholder="01/04/2026"></td><td><input type="text" placeholder="8 400"></td><td><input type="text" placeholder="2x/jour"></td><td><input type="text" placeholder="Lien"></td><td><input type="text" placeholder="Lien"></td><td><input type="text" placeholder="3"></td><td><input type="text" placeholder="+120"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-btn" onclick="addAudit()">+ Ajouter une période</button>
+      <div class="grid-3" style="margin-top:1.25rem">
+        <div class="q-block"><div class="q-label">Ce qui fonctionne</div><textarea id="a_good"></textarea></div>
+        <div class="q-block"><div class="q-label">Ce qui ne fonctionne pas</div><textarea id="a_bad"></textarea></div>
+        <div class="q-block"><div class="q-label">Leçons tirées</div><textarea id="a_les"></textarea></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn-secondary" onclick="go(4)">← Retour</button><button class="btn-primary" onclick="done(5);go(6)">Étape 6 →</button></div>
+  </div>
+
+  <!-- CONTENU -->
+  <div class="section" id="s6">
+    <div class="card">
+      <div class="section-header"><div class="section-num">6</div><div class="section-title">Stratégie de contenu</div></div>
+      <div class="callout">Transformer tout ce qu'on a analysé en un plan d'action concret et régulier. Optimisé pour convertir — pas juste pour poster.</div>
+
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">Mes 3 objectifs de contenu</div>
+      <div class="grid-3" style="margin-bottom:1.25rem">
+        <div><div class="q-hint" style="margin-bottom:4px;font-style:normal;font-weight:600;font-size:12px">Objectif 1</div><textarea id="ob1" style="min-height:52px" placeholder="Ex : +500 abonnés en 30j via Reels éducatifs"></textarea></div>
+        <div><div class="q-hint" style="margin-bottom:4px;font-style:normal;font-weight:600;font-size:12px">Objectif 2</div><textarea id="ob2" style="min-height:52px" placeholder="Ex : 50 leads qualifiés / mois via lead magnet"></textarea></div>
+        <div><div class="q-hint" style="margin-bottom:4px;font-style:normal;font-weight:600;font-size:12px">Objectif 3</div><textarea id="ob3" style="min-height:52px" placeholder="Ex : 3 clients signés via storytelling"></textarea></div>
+      </div>
+
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">Plan éditorial — semaine type</div>
+      <div style="display:grid;grid-template-columns:90px 130px 1fr 110px;gap:8px;margin-bottom:6px;font-size:11px;font-weight:600;color:#888">
+        <span>Jour</span><span>Format</span><span>Thème / Angle</span><span>Statut</span>
+      </div>
+      <div id="weekly"></div>
+
+      <div style="font-size:13px;font-weight:600;margin:1.25rem 0 10px">10 premières idées de contenu</div>
+      <div class="grid-2" style="margin-bottom:1.25rem">
+        <div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 1</div><input type="text" id="id1" placeholder="..."></div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 2</div><input type="text" id="id2" placeholder="..."></div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 3</div><input type="text" id="id3" placeholder="..."></div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 4</div><input type="text" id="id4" placeholder="..."></div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 5</div><input type="text" id="id5" placeholder="..."></div>
+        </div>
+        <div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 6</div><input type="text" id="id6" placeholder="..."></div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 7</div><input type="text" id="id7" placeholder="..."></div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 8</div><input type="text" id="id8" placeholder="..."></div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 9</div><input type="text" id="id9" placeholder="..."></div>
+          <div class="q-block"><div class="q-hint" style="margin-bottom:3px">Idée 10</div><input type="text" id="id10" placeholder="..."></div>
+        </div>
+      </div>
+
+      <div class="q-block"><div class="q-label">La règle d'or de ma stratégie</div><div class="q-hint">En une phrase : le fil rouge de tout mon contenu</div><textarea id="golden" placeholder="Ex : Chaque post doit soit éduquer, soit rassurer, soit pousser à l'action." style="min-height:48px"></textarea></div>
+    </div>
+    <div class="actions"><button class="btn-secondary" onclick="go(5)">← Retour</button><button class="btn-primary" onclick="done(6);go(7)">Suivi & Sessions →</button></div>
+  </div>
+
+  <!-- SUIVI -->
+  <div class="section" id="s7">
+    <div class="card">
+      <div class="section-header"><div class="section-num">+</div><div class="section-title">Nos engagements mutuels</div></div>
+      <div class="engagements">
+        <div class="eng-block">
+          <h4>Younes s'engage à :</h4>
+          <div class="eng-item">Être présent à chaque session sans exception</div>
+          <div class="eng-item">Te donner un feedback direct, même inconfortable</div>
+          <div class="eng-item">Adapter la stratégie en temps réel selon tes résultats</div>
+          <div class="eng-item">Challenger tes idées — pas les valider aveuglément</div>
+          <div class="eng-item">Répondre sur WhatsApp sous 24h, lun–ven</div>
+        </div>
+        <div class="eng-block">
+          <h4>Tu t'engages à :</h4>
+          <div class="eng-item">Appliquer avant de questionner — l'exécution prime</div>
+          <div class="eng-item">Être honnête sur ce qui bloque</div>
+          <div class="eng-item">Respecter les délais fixés en session</div>
+          <div class="eng-item">Prévenir 24h avant si tu ne peux pas être là</div>
+          <div class="eng-item">Te concentrer sur le processus, pas uniquement les résultats immédiats</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header"><div class="section-num">+</div><div class="section-title">Notes de sessions</div></div>
+      <div id="sessions"></div>
+      <button class="add-btn" onclick="addSession()">+ Nouvelle session</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let doneSet = new Set();
+function go(n) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{b.classList.remove('active');if(i===n)b.classList.add('active');});
+  window.scrollTo(0,0);
+}
+function done(n) {
+  doneSet.add(n);
+  const b=document.getElementById('nb'+n);
+  if(b)b.classList.add('done');
+  document.getElementById('pFill').style.width=(Math.round(doneSet.size/6*100))+'%';
+  document.getElementById('pLabel').textContent=doneSet.size+' / 6 étapes complétées';
+}
+function updateBadge() {
+  const v=document.getElementById('i_nom').value;
+  if(v)document.getElementById('cBadge').textContent=v;
+}
+function loadImg(input,imgId,phId) {
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=document.getElementById(imgId);
+    img.src=e.target.result;img.style.display='block';
+    document.getElementById(phId).style.display='none';
+  };
+  r.readAsDataURL(input.files[0]);
+}
+function addComp() {
+  const tb=document.getElementById('compBody');
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td><input type="text" placeholder="@compte"></td><td><input type="text" placeholder="Ex: 45k"></td><td><input type="text" placeholder="Forces..."></td><td><input type="text" placeholder="Faiblesses..."></td><td><input type="text" placeholder="Reels/Carrousels"></td><td><input type="text" placeholder="URL"></td><td><input type="text" placeholder="URL"></td><td><input type="text" placeholder="URL"></td>';
+  tb.appendChild(tr);
+}
+function addAudit() {
+  const tb=document.getElementById('auditBody');
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td><input type="text" placeholder="Date"></td><td><input type="text" placeholder="Reach"></td><td><input type="text" placeholder="Fréquence"></td><td><input type="text" placeholder="Lien"></td><td><input type="text" placeholder="Lien"></td><td><input type="text" placeholder="Leads"></td><td><input type="text" placeholder="Abonnés"></td>';
+  tb.appendChild(tr);
+}
+const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const fmts=['Reel','Carrousel','Story','Live','Off / Repurpose'];
+function buildWeekly() {
+  const c=document.getElementById('weekly');
+  days.forEach(d=>{
+    const row=document.createElement('div');
+    row.className='weekly-row';
+    const opts=fmts.map(f=>`<option>${f}</option>`).join('');
+    row.innerHTML=`<span class="weekly-day">${d}</span><select>${opts}</select><input type="text" placeholder="Thème / angle..."><select><option>À faire</option><option>En cours</option><option>Publié</option></select>`;
+    c.appendChild(row);
+  });
+}
+let sc=0;
+function addSession() {
+  sc++;const n=sc;
+  const c=document.getElementById('sessions');
+  const b=document.createElement('div');
+  b.className='session-block';
+  b.innerHTML=`<div class="session-h"><input type="text" value="Session ${n}"><input type="text" placeholder="Date" style="width:120px;border:1px solid #e5e7eb;border-radius:6px;padding:4px 8px;font-size:12px;background:#fff"></div><div class="session-body"><div><div class="q-label" style="font-size:12px;margin-bottom:4px">Ce qu'on a travaillé</div><textarea style="min-height:60px;font-size:12px"></textarea><div class="q-label" style="font-size:12px;margin:8px 0 4px">Décisions prises</div><textarea style="min-height:44px;font-size:12px"></textarea></div><div><div class="q-label" style="font-size:12px;margin-bottom:8px">Actions avant la prochaine session</div>${[1,2,3].map(()=>`<div class="check-item"><input type="checkbox"><input type="text" placeholder="Action à faire..."></div>`).join('')}</div></div>`;
+  c.appendChild(b);
+}
+for(let i=0;i<5;i++)addComp();
+buildWeekly();
+addSession();
+</script>
+</body>
+</html>
